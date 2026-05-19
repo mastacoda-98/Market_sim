@@ -304,6 +304,10 @@ def findStockBySymbol(symbol: str) -> Optional[StockResponse]:
                 stock_name=stock.stock_name,
                 symbol=stock.symbol,
                 price=stock.price,
+                open=stock.current_1m_open,
+                high=stock.current_1m_high,
+                low=stock.current_1m_low,
+                volume=stock.current_1m_volume,
                 about=stock.about
             )
     

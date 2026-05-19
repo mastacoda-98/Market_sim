@@ -11,6 +11,10 @@ class StockResponse(BaseModel):
     symbol: str
     price: float
     about: Optional[str] = None
+    open: Optional[float] = None
+    high: Optional[float] = None
+    low: Optional[float] = None
+    volume: Optional[float] = None
     
     @field_serializer('price')
     def serialize_price(self, value: float) -> float:

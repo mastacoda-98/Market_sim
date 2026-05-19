@@ -54,6 +54,8 @@ export default function StockPage() {
 
   const [chartData, setChartData] = useState([]);
 
+  const [ohlcv, setOhlcv] = useState(null);
+
   const chartDataRef = useRef([]);
 
   useEffect(() => {
@@ -87,6 +89,24 @@ export default function StockPage() {
         setOrderbook(orderbookRes.data);
 
         const trades = tradesRes.data.trades || [];
+
+        // Calculate OHLCV data
+        if (trades.length > 0) {
+          const sortedTrades = [...trades].sort(
+            (a, b) =>
+              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+          );
+          const prices = sortedTrades.map((t) => Number(t.price));
+          const volumes = sortedTrades.map((t) => Number(t.quantity || 0));
+
+          setOhlcv({
+            open: prices[0],
+            high: Math.max(...prices),
+            low: Math.min(...prices),
+            close: prices[prices.length - 1],
+            volume: volumes.reduce((a, b) => a + b, 0),
+          });
+        }
 
         const formattedChartData = [...trades]
           .sort(
@@ -272,7 +292,43 @@ export default function StockPage() {
                   ₹{formatDecimal(stock.price)}
                 </div>
 
-                <p className="mt-1 text-xs text-gray-500">Live market price</p>
+                <div className="mt-1 flex items-center gap-2 relative group">
+                  <p className="text-xs text-gray-500">Live market price</p>
+                  <div className="cursor-help text-gray-400 hover:text-gray-600 text-sm font-semibold">
+                    (i)
+                  </div>
+
+                  {ohlcv && (
+                    <div className="absolute bottom-full left-0 mb-2 hidden group-hover:block bg-gray-900 text-white text-xs rounded-lg p-3 w-48 shadow-lg z-10">
+                      <div className="space-y-2">
+                        <div className="flex justify-between">
+                          <span className="text-gray-400">Min Open:</span>
+                          <span className="font-semibold">
+                            ₹{formatDecimal(ohlcv.open)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-400">Min High:</span>
+                          <span className="font-semibold text-green-400">
+                            ₹{formatDecimal(ohlcv.high)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-400">Min Low:</span>
+                          <span className="font-semibold text-red-400">
+                            ₹{formatDecimal(ohlcv.low)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-400">Volume:</span>
+                          <span className="font-semibold">
+                            {formatDecimal(ohlcv.volume)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {lastTrade && (

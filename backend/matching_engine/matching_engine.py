@@ -22,8 +22,15 @@ class Stock:
         self.vwap_price = price
 
         self.about = about
-
         self.trades = deque(maxlen=100)
+        
+        self.current_1m_open = price
+        self.current_1m_high = price
+        self.current_1m_low = price
+        self.current_1m_volume = 0.0
+        self.current_1m_timestamp = None
+
+        self.candles_1m = deque(maxlen=500)
 
     def calculate_vwap(self, last_n: int = 20):
         recent_trades = list(self.trades)[-last_n:]
@@ -134,6 +141,18 @@ class MatchingEngine:
                 stock.trades.append(trade)
 
                 stock.vwap_price = stock.calculate_vwap()
+                
+                minute = trade.timestamp.replace(second=0, microsecond=0)
+                if stock.current_1m_timestamp is None or stock.current_1m_timestamp != minute:
+                    stock.current_1m_timestamp = minute
+                    stock.current_1m_open = trade.price
+                    stock.current_1m_high = trade.price
+                    stock.current_1m_low = trade.price
+                    stock.current_1m_volume = 0.0
+                    
+                stock.current_1m_high = max(stock.current_1m_high, trade.price)
+                stock.current_1m_low = min(stock.current_1m_low, trade.price)
+                stock.current_1m_volume += trade.quantity
 
             return trades
 

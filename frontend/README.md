@@ -34,15 +34,3 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-Primary (dark): #0F172A (background – deep slate/black)
-Silver: #C0C0C0 (text, borders)
-Accent Red: #DC2626 (price down, alerts)
-Green (needed!): #16A34A (price up)
-purple
-
-Sheet → mobile sidebar
-Button → nav items
-Separator → clean sections
-Tooltip → collapsed sidebar labels
-Avatar → user icon
